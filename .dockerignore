@@ -1,0 +1,10 @@
+.git
+.vscode
+idea
+vendor
+node_modules
+storage/*.key
+.env
+.dockerignore
+Dockerfile
+docker-compose.yml
