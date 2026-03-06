@@ -7,11 +7,9 @@ use Illuminate\Support\Facades\Storage;
 
 class FileObserver
 {
-    /**
-     * Handle the File "deleted" event.
-     */
     public function deleted(File $file): void
     {
+        // Удаляем данные с диска
         Storage::disk($file->disk)->delete($file->relative . '/' . $file->filename);
     }
 }

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 /**
+ * @property string $uuid
  * @property string $disk
  * @property string $relative
  * @property string $filename

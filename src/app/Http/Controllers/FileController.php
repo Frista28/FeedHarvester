@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreFileRequest;
+use App\Services\Interfaces\StoreFileInterface;
 
 class FileController extends Controller
 {
-    public function store(StoreFileRequest $request)
+    public function store(StoreFileRequest $request, StoreFileInterface $fileService)
     {
-        $file = $request->file('file');
+        $fileModel = $fileService->store($request->file('file'));
 
-        $file->store('files', 'public');
+        return response()->json([
+            'message' => 'Успешно!',
+            'file_id' => $fileModel->uuid,
+        ], 201);
     }
 }
