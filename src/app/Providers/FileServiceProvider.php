@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\File;
+use App\Observers\FileObserver;
 use App\Services\Interfaces\StoreFileInterface;
 use App\Services\LocalFileService;
 use Illuminate\Support\ServiceProvider;
@@ -22,6 +24,6 @@ class FileServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Регистрация наблюдателя для модели File
-        \App\Models\File::observe(\App\Observers\FileObserver::class);
+        File::observe(FileObserver::class);
     }
 }

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreFileRequest;
-use Illuminate\Http\Request;
 
 class FileController extends Controller
 {
