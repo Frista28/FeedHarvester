@@ -56,4 +56,9 @@ class Article extends Model
     {
         return $this->belongsTo(File::class, 'image_id');
     }
+
+    public function views()
+    {
+        return $this->hasMany(ArticleView::class);
+    }
 }
