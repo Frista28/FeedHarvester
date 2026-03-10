@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  * * @property-read User $author
  * @property-read File|null $image
+ * @method static \Database\Factories\ArticleFactory factory($count = null, $state = [])
  */
 class Article extends Model
 {
