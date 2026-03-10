@@ -2,11 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Spatie\Permission\Models\Role;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
@@ -43,15 +41,5 @@ class UserFactory extends Factory
             => [
             'email_verified_at' => null,
         ]);
-    }
-
-    public function configure(): static
-    {
-        return $this->afterCreating(function (User $user) {
-            // Проверяем, существует ли роль, чтобы не упасть с ошибкой
-            if (Role::where('name', 'user')->exists()) {
-                $user->assignRole('user');
-            }
-        });
     }
 }
