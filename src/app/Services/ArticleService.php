@@ -10,9 +10,11 @@ class ArticleService
 {
     public function logView(Article $article, Request $request): void
     {
+        $userId = $request->user()?->id;
+
         LogArticleView::dispatch(
             $article->id,
-            auth('web')->id() ?? null,
+            $userId,
             $request->ip(),
             $request->userAgent(),
             now()->toDateTimeString(),
