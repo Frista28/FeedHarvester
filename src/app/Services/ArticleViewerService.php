@@ -6,7 +6,7 @@ use App\Models\Article;
 use App\Jobs\LogArticleView;
 use Illuminate\Http\Request;
 
-class ArticleService
+class ArticleViewerService
 {
     public function logView(Article $article, Request $request): void
     {

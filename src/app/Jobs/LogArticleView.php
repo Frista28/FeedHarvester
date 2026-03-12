@@ -19,7 +19,8 @@ class LogArticleView implements ShouldQueue
         public ?string $ip,
         public ?string $userAgent,
         public string $viewedAt,
-    ) {}
+    ) {
+    }
 
     /**
      * Execute the job.

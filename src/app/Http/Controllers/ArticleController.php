@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Jobs\LogArticleView;
 use App\Models\Article;
-use App\Services\ArticleService;
+use App\Services\ArticleViewerService;
 use Illuminate\Http\Request;
 
 class ArticleController extends Controller
 {
-    public function show(Article $article, Request $request, ArticleService $service)
+    public function show(Article $article, Request $request, ArticleViewerService $service)
     {
         $service->logView($article, $request);
 

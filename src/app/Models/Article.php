@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ArticleStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -60,5 +61,24 @@ class Article extends Model
     public function views()
     {
         return $this->hasMany(ArticleView::class);
+    }
+
+    public function scopePublished(Builder $query): void
+    {
+        $query
+            ->where('status', ArticleStatus::PUBLISHED)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
+    }
+
+    public function scopeWithPopularViews(Builder $query, int $days = 7): void
+    {
+        $query->addSelect([
+            'unique_views' => ArticleView::selectRaw(
+                'COUNT(DISTINCT CONCAT(COALESCE(ip, ""), COALESCE(user_agent, "")))',
+            )
+                ->whereColumn('article_id', 'articles.id')
+                ->where('viewed_at', '>=', now()->subDays($days)),
+        ]);
     }
 }
