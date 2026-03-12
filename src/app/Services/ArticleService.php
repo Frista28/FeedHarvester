@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\DTOs\ArticleDTO;
 use App\Repositories\ArticleRepository;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class ArticleService
 {
@@ -13,7 +15,7 @@ class ArticleService
     ) {
     }
 
-    public function getLatestArticles()
+    public function getLatestArticles(): LengthAwarePaginator
     {
         return $this->repository->getLatestPaginated();
     }
@@ -25,5 +27,10 @@ class ArticleService
         $this->viewerService->logView($articleDto->id, request());
 
         return $articleDto;
+    }
+
+    public function getRelatedArticles(ArticleDTO $article): Collection
+    {
+        return $this->repository->getRelated($article);
     }
 }

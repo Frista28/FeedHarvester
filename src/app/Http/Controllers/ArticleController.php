@@ -27,7 +27,8 @@ class ArticleController extends Controller
     public function show(string $slug)
     {
         $article = $this->articleService->getArticleBySlug($slug);
+        $related = $this->articleService->getRelatedArticles($article);
 
-        return view('article.show', compact('article'));
+        return view('article.show', compact('article', 'related'));
     }
 }

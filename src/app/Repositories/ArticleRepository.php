@@ -41,4 +41,14 @@ class ArticleRepository
 
         return ArticleDTO::fromModel($article);
     }
+
+    public function getRelated(ArticleDTO $article, int $limit = 4): Collection
+    {
+        return Article::published()
+            ->where('id', '!=', $article->id)
+            ->latest()
+            ->take($limit)
+            ->get()
+            ->map(fn (Article $article) => ArticleDTO::fromModel($article));
+    }
 }
