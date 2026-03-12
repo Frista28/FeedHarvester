@@ -29,7 +29,6 @@ class ArticleController extends Controller
     public function popular()
     {
         $articles = $this->popularService->getPopular();
-        dd($articles);
 
         return ArticleResource::collection($articles);
     }

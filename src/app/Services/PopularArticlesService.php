@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Repositories\ArticleRepository;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Database\Eloquent\Collection;
 
 class PopularArticlesService
 {

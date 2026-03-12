@@ -17,13 +17,14 @@ use Illuminate\Support\Carbon;
  * @property string|null $excerpt
  * @property string $content
  * @property int|null $image_id
+ * @property string|null $image_url
  * @property int $author_id
  * @property Carbon|null $published_at
  * @property ArticleStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
- * * @property-read User $author
+ * @property-read User $author
  * @property-read File|null $image
  * @method static \Database\Factories\ArticleFactory factory($count = null, $state = [])
  */

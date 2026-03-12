@@ -2,9 +2,14 @@
 
 namespace App\Http\Resources\V1;
 
+use App\Models\Article;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Article
+ * @property-read Article $resource
+ */
 class ArticleResource extends JsonResource
 {
     /**
@@ -24,8 +29,8 @@ class ArticleResource extends JsonResource
             'published_at' => $this->published_at?->toDateTimeString(),
 
             'author' => [
-                'id' => $this->author?->id,
-                'name' => $this->author?->name,
+                'id' => $this->author->id,
+                'name' => $this->author->name,
             ],
         ];
     }
