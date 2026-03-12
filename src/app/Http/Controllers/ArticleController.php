@@ -2,18 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Article;
-use App\Repositories\ArticleRepository;
+use App\Services\ArticleService;
 use App\Services\ArticleViewerService;
 use App\Services\PopularArticlesService;
-use Illuminate\Http\Request;
 
 class ArticleController extends Controller
 {
     public function __construct(
         protected ArticleViewerService $viewerService,
         protected PopularArticlesService $popularService,
-        protected ArticleRepository $articleRepository,
+        protected ArticleService $articleService,
     ) {
     }
 
@@ -21,14 +19,14 @@ class ArticleController extends Controller
     {
         $popularArticles = $this->popularService->getPopular();
 
-        $latestArticles = $this->articleRepository->getLatestPaginated();
+        $latestArticles = $this->articleService->getLatestArticles();
 
         return view('article.index', compact('popularArticles', 'latestArticles'));
     }
 
-    public function show(Article $article, Request $request)
+    public function show(string $slug)
     {
-        $this->viewerService->logView($article, $request);
+        $article = $this->articleService->getArticleBySlug($slug);
 
         return view('article.show', compact('article'));
     }

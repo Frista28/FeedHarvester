@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::get('/articles', [ArticleController::class, 'index']);      // Список
     Route::get('/articles/popular', [ArticleController::class, 'popular']); // Популярные
-    Route::get('/articles/{article:slug}', [ArticleController::class, 'show']); // Деталка по slug
+    Route::get('/articles/{slug}', [ArticleController::class, 'show']); // Деталка по slug
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/articles', [ArticleController::class, 'store']);             // Создать

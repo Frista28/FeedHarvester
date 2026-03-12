@@ -29,4 +29,16 @@ class ArticleRepository
 
         return $paginator->through(fn (Article $article) => ArticleDTO::fromModel($article));
     }
+
+    public function findBySlug(string $slug): ArticleDTO
+    {
+        /** @var Article $article */
+        $article = Article::published()
+            ->withPopularViews()
+            ->with(['author', 'image'])
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        return ArticleDTO::fromModel($article);
+    }
 }

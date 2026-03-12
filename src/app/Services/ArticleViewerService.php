@@ -2,18 +2,17 @@
 
 namespace App\Services;
 
-use App\Models\Article;
 use App\Jobs\LogArticleView;
 use Illuminate\Http\Request;
 
 class ArticleViewerService
 {
-    public function logView(Article $article, Request $request): void
+    public function logView(int $article_id, Request $request): void
     {
         $userId = $request->user()?->id;
 
         LogArticleView::dispatch(
-            $article->id,
+            $article_id,
             $userId,
             $request->ip(),
             $request->userAgent(),

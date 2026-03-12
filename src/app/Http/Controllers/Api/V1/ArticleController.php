@@ -4,8 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\ArticleResource;
-use App\Models\Article;
-use App\Repositories\ArticleRepository;
+use App\Services\ArticleService;
 use App\Services\ArticleViewerService;
 use App\Services\PopularArticlesService;
 
@@ -14,13 +13,13 @@ class ArticleController extends Controller
     public function __construct(
         protected ArticleViewerService $viewerService,
         protected PopularArticlesService $popularService,
-        protected ArticleRepository $articleRepository,
+        protected ArticleService $articleService,
     ) {
     }
 
     public function index()
     {
-        $latestArticles = $this->articleRepository->getLatestPaginated();
+        $latestArticles = $this->articleService->getLatestArticles();
 
         return ArticleResource::collection($latestArticles);
     }
@@ -32,10 +31,10 @@ class ArticleController extends Controller
         return ArticleResource::collection($articles);
     }
 
-    public function show(Article $article)
+    public function show(string $slug)
     {
-        $this->viewerService->logView($article, request());
+        $article = $this->articleService->getArticleBySlug($slug);
 
-        return new ArticleResource($article->load('author'));
+        return new ArticleResource($article);
     }
 }
