@@ -2,13 +2,12 @@
 
 namespace App\Http\Resources\V1;
 
-use App\Models\Article;
+use App\DTOs\ArticleDTO;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin Article
- * @property-read Article $resource
+ * @mixin ArticleDTO
  */
 class ArticleResource extends JsonResource
 {
@@ -24,13 +23,13 @@ class ArticleResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'content' => $this->content,
-            'image' => $this->image_url,
+            'image' => $this->imageUrl,
             'status' => $this->status,
-            'published_at' => $this->published_at?->toDateTimeString(),
+            'published_at' => $this->publishedAt?->toDateTimeString(),
 
             'author' => [
-                'id' => $this->author->id,
-                'name' => $this->author->name,
+                'id' => $this->authorId,
+                'name' => $this->authorName,
             ],
         ];
     }

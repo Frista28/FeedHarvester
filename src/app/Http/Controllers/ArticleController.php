@@ -3,24 +3,33 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Repositories\ArticleRepository;
 use App\Services\ArticleViewerService;
+use App\Services\PopularArticlesService;
 use Illuminate\Http\Request;
 
 class ArticleController extends Controller
 {
-    public function show(Article $article, Request $request, ArticleViewerService $service)
-    {
-        $service->logView($article, $request);
+    public function __construct(
+        protected ArticleViewerService $viewerService,
+        protected PopularArticlesService $popularService,
+        protected ArticleRepository $articleRepository,
+    ) {
+    }
 
-        return response()->json([
-            'status' => 'success',
-            'data' => [
-                'id' => $article->id,
-                'title' => $article->title,
-                'content' => $article->content,
-                'author' => $article->author->name,
-                'published_at' => $article->published_at,
-            ],
-        ]);
+    public function index()
+    {
+        $popularArticles = $this->popularService->getPopular();
+
+        $latestArticles = $this->articleRepository->getLatestPaginated();
+
+        return view('article.index', compact('popularArticles', 'latestArticles'));
+    }
+
+    public function show(Article $article, Request $request)
+    {
+        $this->viewerService->logView($article, $request);
+
+        return view('article.show', compact('article'));
     }
 }

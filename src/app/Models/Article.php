@@ -24,9 +24,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
+ * @property int|null $unique_views
  * @property-read User $author
  * @property-read File|null $image
  * @method static \Database\Factories\ArticleFactory factory($count = null, $state = [])
+ * @method static Builder|Article published()
+ * @method static Builder|Article withPopularViews(int $days = 7)
  */
 class Article extends Model
 {

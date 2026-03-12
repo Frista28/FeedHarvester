@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property string $uuid
@@ -29,5 +30,12 @@ class File extends Model
     public function uniqueIds(): array
     {
         return ['uuid'];
+    }
+
+    public function getUrl(): string
+    {
+        $fullPath = $this->relative . '/' . $this->filename;
+
+        return Storage::disk($this->disk)->url($fullPath);
     }
 }
