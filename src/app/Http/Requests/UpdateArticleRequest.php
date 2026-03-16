@@ -4,14 +4,17 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
 
 class UpdateArticleRequest extends FormRequest
 {
     public function rules(): array
     {
+        $slug = $this->route('slug');
+
         return [
-            'title' => ['required', 'string', 'max:128'],
+            'title' => ['required', 'string', 'max:128', Rule::unique('articles', 'title')->ignore($slug, 'slug')],
             'excerpt' => ['nullable', 'string', 'max:255'],
             'content' => ['required', 'string'],
             'image' => [
