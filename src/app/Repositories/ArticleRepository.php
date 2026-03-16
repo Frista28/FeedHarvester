@@ -4,15 +4,32 @@ namespace App\Repositories;
 
 use App\DTOs\ArticleDTO;
 use App\Models\Article;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 class ArticleRepository
 {
-    public function getPopular(int $limit = 6, int $days = 7): Collection
+    /**
+     * @return Builder<Article>
+     */
+    private function basePublishedQuery(): Builder
     {
         return Article::published()
-            ->with(['author', 'image'])
+            ->with(['author', 'image']);
+    }
+
+    private function baseAllQuery(): Builder
+    {
+        return Article::query()
+            ->with(['author', 'image']);
+    }
+
+    public function getPopular(int $limit = 6, int $days = 7): Collection
+    {
+        return $this
+            ->basePublishedQuery()
             ->withPopularViews($days)
             ->orderByDesc('unique_views')
             ->latest('published_at')
@@ -23,7 +40,8 @@ class ArticleRepository
 
     public function getLatestPaginated(int $perPage = 24): LengthAwarePaginator
     {
-        $paginator = Article::published()
+        $paginator = $this
+            ->basePublishedQuery()
             ->latest('published_at')
             ->paginate($perPage);
 
@@ -33,9 +51,9 @@ class ArticleRepository
     public function findBySlug(string $slug): ArticleDTO
     {
         /** @var Article $article */
-        $article = Article::published()
+        $article = $this
+            ->basePublishedQuery()
             ->withPopularViews()
-            ->with(['author', 'image'])
             ->where('slug', $slug)
             ->firstOrFail();
 
@@ -44,11 +62,35 @@ class ArticleRepository
 
     public function getRelated(ArticleDTO $article, int $limit = 4): Collection
     {
-        return Article::published()
+        return $this
+            ->basePublishedQuery()
             ->where('id', '!=', $article->id)
             ->latest()
             ->take($limit)
             ->get()
             ->map(fn (Article $article) => ArticleDTO::fromModel($article));
+    }
+
+    public function getAllArticlesPaginated(int $perPage = 24): LengthAwarePaginator
+    {
+        /** @var LengthAwarePaginator<Article> $paginator */
+        $paginator = $this
+            ->baseAllQuery()
+            ->latest('created_at')
+            ->paginate($perPage);
+
+        return $paginator->through(fn ($article) => ArticleDTO::fromModel($article));
+    }
+
+    public function getArticlesByUserPaginated(User $user, int $perPage = 24): LengthAwarePaginator
+    {
+        /** @var LengthAwarePaginator<Article> $paginator */
+        $paginator = $this
+            ->baseAllQuery()
+            ->where('author_id', $user->id)
+            ->latest('created_at')
+            ->paginate($perPage);
+
+        return $paginator->through(fn ($article) => ArticleDTO::fromModel($article));
     }
 }

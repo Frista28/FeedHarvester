@@ -28,7 +28,7 @@
                 @auth
                     <div class="flex items-center gap-3">
                         <span class="text-sm font-medium text-gray-700 bg-gray-100 px-3 py-1.5 rounded-full">
-                            {{ auth()->user()->name }}
+                            <a href="{{route('dashboard.index')}}">{{ auth()->user()->name }}</a>
                         </span>
 
                         <form method="POST" action="{{ route('logout') }}" class="inline">
