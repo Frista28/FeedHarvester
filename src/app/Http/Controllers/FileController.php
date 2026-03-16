@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreFileRequest;
+use App\Http\Requests\StoreArticleRequest;
 use App\Services\Interfaces\StoreFileInterface;
 
 class FileController extends Controller
 {
-    public function store(StoreFileRequest $request, StoreFileInterface $fileService)
+    public function store(StoreArticleRequest $request, StoreFileInterface $fileService)
     {
         $fileModel = $fileService->store($request->file('file'));
 

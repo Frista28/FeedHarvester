@@ -89,7 +89,7 @@
 
                     <button type="submit"
                             class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-blue-200 transition-all transform hover:-translate-y-0.5">
-                        Опубликовать статью
+                        Сохранить статью
                     </button>
                 </div>
 

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\DTOs\ArticleDTO;
 use App\Exceptions\FileSystemException;
+use App\Http\Requests\StoreArticleRequest;
 use App\Http\Requests\UpdateArticleRequest;
 use App\Models\Article;
 use App\Repositories\ArticleRepository;
@@ -96,7 +97,7 @@ class ArticleActionService
     /**
      * @throws Throwable
      */
-    public function storeNewArticle(UpdateArticleRequest $request): void
+    public function storeNewArticle(StoreArticleRequest $request): void
     {
         DB::transaction(function () use ($request) {
             $data = [

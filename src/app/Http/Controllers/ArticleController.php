@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\FileSystemException;
+use App\Http\Requests\StoreArticleRequest;
 use App\Http\Requests\UpdateArticleRequest;
 use App\Services\ArticleActionService;
 use App\Services\ArticleService;
@@ -73,7 +74,7 @@ class ArticleController extends Controller
     /**
      * @throws Throwable
      */
-    public function store(UpdateArticleRequest $request)
+    public function store(StoreArticleRequest $request)
     {
         $this->articleActionService->storeNewArticle($request);
 
