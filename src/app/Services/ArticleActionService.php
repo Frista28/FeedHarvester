@@ -6,6 +6,7 @@ use App\DTOs\ArticleDTO;
 use App\Exceptions\FileSystemException;
 use App\Http\Requests\StoreArticleRequest;
 use App\Http\Requests\UpdateArticleRequest;
+use App\Http\Requests\UploadImageRequest;
 use App\Models\Article;
 use App\Repositories\ArticleRepository;
 use App\Services\Interfaces\StoreFileInterface;
@@ -39,13 +40,14 @@ class ArticleActionService
      * @throws FileSystemException
      * @throws Throwable
      */
-    public function updateArticle(string $slug, UpdateArticleRequest $request): void
+    public function updateArticle(string $slug, UpdateArticleRequest $request): ArticleDTO
     {
         $oldFile = null;
+        $articleModel = null;
 
-        DB::transaction(function () use ($slug, $request, &$oldFile) {
+        DB::transaction(function () use ($slug, $request, &$oldFile, &$articleModel) {
             $articleDto = $this->authorizeValidate($slug, 'update');
-            $articleModel = Article::findOrFail($articleDto->id);
+            $articleModel = Article::with('author', 'image')->findOrFail($articleDto->id);
 
             $data = [
                 'title' => $request->getArticleTitle(),
@@ -68,6 +70,10 @@ class ArticleActionService
         if ($oldFile) {
             $this->fileService->delete($oldFile);
         }
+
+        $articleModel = $articleModel->fresh(['author', 'image']);
+
+        return ArticleDTO::fromModel($articleModel);
     }
 
     /**
@@ -97,9 +103,11 @@ class ArticleActionService
     /**
      * @throws Throwable
      */
-    public function storeNewArticle(StoreArticleRequest $request): void
+    public function storeNewArticle(StoreArticleRequest $request): ArticleDTO
     {
-        DB::transaction(function () use ($request) {
+        $article = null;
+
+        DB::transaction(function () use ($request, &$article) {
             $data = [
                 'title' => $request->getArticleTitle(),
                 'excerpt' => $request->getArticleExcerpt(),
@@ -112,13 +120,45 @@ class ArticleActionService
                 $data['image_id'] = $newFile->id;
             }
 
-            Article::create($data);
+            $article = Article::create($data);
         });
+
+        $article = $article->fresh(['author', 'image']);
+
+        return ArticleDTO::fromModel($article);
     }
 
     public function publishArticle(string $slug): void
     {
         $articleDto = $this->authorizeValidate($slug, 'publish');
         Article::findOrFail($articleDto->id)->publish();
+    }
+
+    public function updateArticleImage(string $slug, UploadImageRequest $request): ArticleDTO
+    {
+        $oldFile = null;
+        $articleModel = null;
+
+        DB::transaction(function () use ($slug, $request, &$oldFile, &$articleModel) {
+            $articleDto = $this->authorizeValidate($slug, 'updateImage');
+
+            $articleModel = Article::findOrFail($articleDto->id);
+
+            $newFile = $this->fileService->store($request->file('image'));
+
+            if ($articleModel->image) {
+                $oldFile = $articleModel->image;
+            }
+
+            $articleModel->update([
+                'image_id' => $newFile->id,
+            ]);
+        });
+
+        if ($oldFile) {
+            $this->fileService->delete($oldFile);
+        }
+
+        return ArticleDTO::fromModel($articleModel->fresh(['image', 'author']));
     }
 }

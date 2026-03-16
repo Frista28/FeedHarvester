@@ -35,4 +35,9 @@ class ArticlePolicy
     {
         return $this->update($user, $article);
     }
+
+    public function updateImage(User $user, ArticleDTO $article): bool
+    {
+        return $this->update($user, $article);
+    }
 }

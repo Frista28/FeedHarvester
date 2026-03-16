@@ -14,11 +14,11 @@ Route::middleware('throttle:api')->group(function () {
 
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('/articles', [ArticleController::class, 'store']);             // Создать
-            Route::put('/articles/{article:slug}', [ArticleController::class, 'update']); // Обновить
-            Route::delete('/articles/{article:slug}', [ArticleController::class, 'destroy']); // Удалить
+            Route::put('/articles/{slug}', [ArticleController::class, 'update']); // Обновить
+            Route::delete('/articles/{slug}', [ArticleController::class, 'destroy']); // Удалить
 
             // Загрузка изображения
-            Route::post('/articles/{article:slug}/image', [ArticleController::class, 'uploadImage']);
+            Route::patch('/articles/{slug}/image', [ArticleController::class, 'uploadImage']);
         });
     });
 });
