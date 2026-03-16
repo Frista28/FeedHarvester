@@ -27,10 +27,12 @@ Route::middleware(['throttle:web'])->group(function () {
                     Route::get('/create', [ArticleController::class, 'create'])->name('create');
                     Route::post('/', [ArticleController::class, 'store'])->name('store');
 
-                    Route::get('/{id}/edit', [ArticleController::class, 'edit'])->name('edit');
-                    Route::put('/{id}', [ArticleController::class, 'update'])->name('update');
+                    Route::get('/{slug}/edit', [ArticleController::class, 'edit'])->name('edit');
+                    Route::put('/{slug}', [ArticleController::class, 'update'])->name('update');
 
-                    Route::delete('/{id}', [ArticleController::class, 'destroy'])->name('destroy');
+                    Route::patch('/{slug}/publish', [ArticleController::class, 'publish'])->name('publish');
+
+                    Route::delete('/{slug}', [ArticleController::class, 'destroy'])->name('destroy');
                 },
             );
         },

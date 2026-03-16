@@ -20,6 +20,9 @@ class ArticleRepository
             ->with(['author', 'image']);
     }
 
+    /**
+     * @return Builder<Article>
+     */
     private function baseAllQuery(): Builder
     {
         return Article::query()
@@ -53,6 +56,18 @@ class ArticleRepository
         /** @var Article $article */
         $article = $this
             ->basePublishedQuery()
+            ->withPopularViews()
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        return ArticleDTO::fromModel($article);
+    }
+
+    public function findBySlugForDashboard(string $slug): ArticleDTO
+    {
+        /** @var Article $article */
+        $article = $this
+            ->baseAllQuery()
             ->withPopularViews()
             ->where('slug', $slug)
             ->firstOrFail();

@@ -30,4 +30,9 @@ class ArticlePolicy
     {
         return $this->update($user, $article);
     }
+
+    public function publish(User $user, ArticleDTO $article): bool
+    {
+        return $this->update($user, $article);
+    }
 }

@@ -35,7 +35,7 @@ readonly class ArticleDTO
             imageUrl: $article->image ? $article->image->getUrl() : null,
             authorId: $article->author->id,
             authorName: $article->author->name,
-            isPublished: ($article->status === ArticleStatus::PUBLISHED),
+            isPublished: $article->status === ArticleStatus::PUBLISHED,
             publishedAt: $article->published_at ?? null,
             status: $article->status,
             uniqueViews: (int)($article->unique_views ?? 0),

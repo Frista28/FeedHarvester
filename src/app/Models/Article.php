@@ -67,6 +67,14 @@ class Article extends Model
         return $this->hasMany(ArticleView::class);
     }
 
+    public function publish(): bool
+    {
+        return $this->update([
+            'status' => ArticleStatus::PUBLISHED,
+            'published_at' => $this->published_at ?? now(),
+        ]);
+    }
+
     public function scopePublished(Builder $query): void
     {
         $query
