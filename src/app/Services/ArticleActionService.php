@@ -10,6 +10,7 @@ use App\Http\Requests\UploadImageRequest;
 use App\Models\Article;
 use App\Repositories\ArticleRepository;
 use App\Services\Interfaces\StoreFileInterface;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Throwable;
@@ -160,5 +161,20 @@ class ArticleActionService
         }
 
         return ArticleDTO::fromModel($articleModel->fresh(['image', 'author']));
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function createNewSystemArticle(array $data, ?UploadedFile $externalImageUrl = null): Article
+    {
+        return DB::transaction(function () use ($data, $externalImageUrl) {
+            if ($externalImageUrl) {
+                $file = $this->fileService->store($externalImageUrl);
+                $data['image_id'] = $file->id;
+            }
+
+            return Article::create($data);
+        });
     }
 }

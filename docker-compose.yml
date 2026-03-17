@@ -81,12 +81,15 @@ services:
   selenoid:
     image: aerokube/selenoid:latest-release
     container_name: selenoid
+    environment:
+      - DOCKER_API_VERSION=1.44
     volumes:
       - ./docker/selenoid/browsers.json:/etc/selenoid/browsers.json
       - /var/run/docker.sock:/var/run/docker.sock
     command: [
       "-conf", "/etc/selenoid/browsers.json",
-      "-limit", "10"
+      "-limit", "10",
+      "-container-network", "laravel_network"
     ]
     ports:
       - "4444:4444"
@@ -96,7 +99,7 @@ services:
   selenoid-ui:
     image: aerokube/selenoid-ui
     container_name: selenoid-ui
-    command: ["--selenoid-uri", "http://selenoid:4444"]
+    command: [ "--selenoid-uri", "http://selenoid:4444" ]
     ports:
       - "8080:8080"
     depends_on:
@@ -106,6 +109,7 @@ services:
 
 networks:
   laravel:
+    name: laravel_network
 
 volumes:
   mysql-data:

@@ -50,4 +50,9 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public static function getSystemUser(): User
+    {
+        return User::where('id', 1)->first();
+    }
 }
