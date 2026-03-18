@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Setting;
 use App\Services\ArticleService;
 
 class DashboardController extends Controller
@@ -17,6 +18,8 @@ class DashboardController extends Controller
 
         $latestArticles = $this->articleService->getArticlesForDashboard($user);
 
-        return view('dashboard.index', compact('latestArticles'));
+        $parser_enabled_setting = Setting::get('parser_enabled');
+
+        return view('dashboard.index', compact('latestArticles', 'parser_enabled_setting'));
     }
 }

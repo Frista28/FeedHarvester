@@ -3,6 +3,7 @@
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['throttle:web'])->group(function () {
@@ -18,7 +19,7 @@ Route::middleware(['throttle:web'])->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     });
 
-    Route::middleware(['auth', 'block_system_user'])->prefix('dashboard')->name('dashboard.')->group(
+    Route::middleware(['auth'])->prefix('dashboard')->name('dashboard.')->group(
         function () {
             Route::get('/', [DashboardController::class, 'index'])->name('index');
 
@@ -34,6 +35,10 @@ Route::middleware(['throttle:web'])->group(function () {
 
                     Route::delete('/{slug}', [ArticleController::class, 'destroy'])->name('destroy');
                 },
+            );
+
+            Route::patch('/toggle/parser_enabled', [SettingsController::class, 'toggle_parser_enabled'])->name(
+                'settings.toggle',
             );
         },
     );

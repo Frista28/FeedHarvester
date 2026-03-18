@@ -6,6 +6,17 @@
                 <h1 class="text-3xl font-extrabold text-gray-900">Управление новостями</h1>
                 <div class="flex items-center gap-4">
                     <span class="hidden sm:block h-px w-24 bg-gray-200"></span>
+                    @hasrole('admin')
+                    <form action="{{ route('dashboard.settings.toggle') }}"
+                          method="POST">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit"
+                                class="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 transition">
+                            {{ $parser_enabled_setting ? 'Парсер включен' : 'Парсер выключен' }}
+                        </button>
+                    </form>
+                    @endhasrole
                     <a href="{{ route('dashboard.articles.create') }}"
                        class="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 transition">
                         Добавить новость

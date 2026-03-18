@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\ArticleStatus;
 use App\Models\Article;
+use App\Models\Setting;
 use App\Models\User;
 use Facebook\WebDriver\Remote\RemoteWebDriver;
 use Facebook\WebDriver\Remote\DesiredCapabilities;
@@ -29,7 +30,9 @@ class ArticleParserService
      */
     public function parseHabr(bool $force = false): void
     {
-        if (true && !$force) {
+        $isEnable = Setting::get('parser_enabled');
+
+        if (!$isEnable && !$force) {
             Log::info("Парсинг Хабра пропущен: отключено в настройках.");
             return;
         }

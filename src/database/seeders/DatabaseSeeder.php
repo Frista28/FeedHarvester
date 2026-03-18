@@ -14,6 +14,9 @@ class DatabaseSeeder extends Seeder
         // Добавление system админа
         $this->call(AdminUserSeeder::class);
 
+        // Добавление настроек
+        $this->call(SettingSeeder::class);
+
         if (app()->environment('local')) {
             $this->call([
                 ArticleSeeder::class,
