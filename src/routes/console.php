@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\ParseHabrJob;
 use App\Jobs\UpdatePopularArticlesCache;
 use App\Services\PopularArticlesService;
 use Illuminate\Foundation\Inspiring;
@@ -17,3 +18,4 @@ Artisan::command('articles:refresh-popular', function (PopularArticlesService $s
 })->purpose('Принудительно обновляет кэш популярных статей');
 
 Schedule::job(new UpdatePopularArticlesCache())->hourly();
+Schedule::job(new ParseHabrJob())->hourly();

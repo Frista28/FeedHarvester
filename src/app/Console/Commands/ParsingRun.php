@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Jobs\ParseHabrJob;
 use App\Services\ArticleParserService;
 use Illuminate\Console\Command;
 use Symfony\Component\Console\Command\Command as CommandAlias;
@@ -19,10 +20,11 @@ class ParsingRun extends Command
     {
         $force = $this->option('force');
 
-        $this->info("Начинаю парсинг");
+        $this->info('Отправляю задачу парсинга в очередь...');
 
-        $service->parseHabr($force);
-        $this->info('Парсинг завершен успешно!');
+        ParseHabrJob::dispatch($force);
+        $this->info('Задача добавлена в очередь');
+        $this->info('Проверьте статус в Horizon: /horizon');
 
         return CommandAlias::SUCCESS;
     }
