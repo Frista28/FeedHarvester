@@ -19,11 +19,11 @@ class AuthService
             ]);
         }
 
-        //        if ($user->id === 1) {
-        //            throw ValidationException::withMessages([
-        //                'email' => 'Доступ для этой учетной записи запрещен.',
-        //            ]);
-        //        }
+        if ($user->id === 1) {
+            throw ValidationException::withMessages([
+                'email' => 'Доступ для этой учетной записи запрещен.',
+            ]);
+        }
 
         return $user;
     }

@@ -6,7 +6,12 @@
                 <h1 class="text-3xl font-extrabold text-gray-900">Управление новостями</h1>
                 <div class="flex items-center gap-4">
                     <span class="hidden sm:block h-px w-24 bg-gray-200"></span>
+
                     @hasrole('admin')
+                    <a href="{{ route('dashboard.parsing-logs.index') }}"
+                       class="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 transition">
+                        Логи парсера
+                    </a>
                     <form action="{{ route('dashboard.settings.toggle') }}"
                           method="POST">
                         @csrf

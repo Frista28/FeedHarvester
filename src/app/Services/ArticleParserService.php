@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Enums\ArticleStatus;
+use App\Exceptions\Parser\ImageDownloadException;
+use App\Exceptions\Parser\ParsingFailedException;
 use App\Models\Article;
 use App\Models\Setting;
 use App\Models\User;
@@ -10,9 +12,9 @@ use Facebook\WebDriver\Remote\RemoteWebDriver;
 use Facebook\WebDriver\Remote\DesiredCapabilities;
 use Facebook\WebDriver\WebDriverBy;
 use Facebook\WebDriver\WebDriverExpectedCondition;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -22,6 +24,7 @@ class ArticleParserService
 
     public function __construct(
         protected ArticleActionService $articleActionService,
+        protected ParserLogger $logger,
     ) {
     }
 
@@ -33,7 +36,7 @@ class ArticleParserService
         $isEnable = Setting::get('parser_enabled');
 
         if (!$isEnable && !$force) {
-            Log::info("Парсинг Хабра пропущен: отключено в настройках.");
+            $this->logger->info('Парсинг пропущен (выключен)');
             return;
         }
 
@@ -51,74 +54,109 @@ class ArticleParserService
                 ),
             );
 
-            $items = $driver->findElements(WebDriverBy::cssSelector('article.tm-articles-list__item'));
+            $items = $driver->findElements(
+                WebDriverBy::cssSelector('article.tm-articles-list__item'),
+            );
 
             foreach ($items as $item) {
-                try {
-                    $title = $item->findElement(WebDriverBy::cssSelector('h2[data-test-id="articleTitle"]'))->getText();
-
-                    if (Article::where('title', $title)->exists()) {
-                        continue;
-                    }
-
-                    $content = "";
-                    try {
-                        $content = $item->findElement(
-                            WebDriverBy::cssSelector('.article-formatted-body'),
-                        )->getText();
-                    } catch (\Exception $e) {
-                    }
-
-                    $imageSrc = null;
-                    try {
-                        $imageSrc = $item->findElement(WebDriverBy::cssSelector('img.lead-image'))->getAttribute('src');
-                    } catch (\Exception $e) {
-                    }
-
-                    $data = [
-                        'title' => $title,
-                        'author_id' => User::getSystemUser()->id,
-                        'status' => ArticleStatus::PUBLISHED,
-                        'published_at' => now(),
-                        'content' => $content,
-                    ];
-
-                    $uploadedFile = null;
-                    if ($imageSrc) {
-                        try {
-                            $uploadedFile = $this->downloadAsUploadedFile($imageSrc);
-                        } catch (\Exception $e) {
-                            \Log::warning(
-                                "Не удалось скачать изображение для статьи: {$title}. Ошибка: " . $e->getMessage(),
-                            );
-                        }
-                    }
-
-                    $this->articleActionService->createNewSystemArticle($data, $uploadedFile);
-                } catch (\Exception $e) {
-                    \Log::error("Ошибка при парсинге отдельной новости: " . $e->getMessage());
-                    continue;
-                }
+                $this->parseItem($item);
             }
-        } catch (\Exception $e) {
-            \Log::critical("Глобальная ошибка парсера: " . $e->getMessage());
+        } catch (Throwable $e) {
+            $this->logger->error('Глобальная ошибка парсера', [
+                'exception' => $e->getMessage(),
+            ]);
+
+            throw new ParsingFailedException($e->getMessage());
         } finally {
             $driver->quit();
         }
     }
 
-    private function downloadAsUploadedFile(string $url): ?UploadedFile
+    private function parseItem($item): void
+    {
+        try {
+            $title = $item->findElement(
+                WebDriverBy::cssSelector('h2[data-test-id="articleTitle"]'),
+            )->getText();
+
+            if (Article::where('title', $title)->exists()) {
+                $this->logger->info('Статья уже существует', [
+                    'title' => $title,
+                ]);
+                return;
+            }
+
+            $content = $this->safeGetText($item, '.article-formatted-body');
+
+            $imageSrc = $this->safeGetAttribute($item, 'img.lead-image', 'src');
+
+            $uploadedFile = null;
+
+            if ($imageSrc) {
+                try {
+                    $uploadedFile = $this->downloadAsUploadedFile($imageSrc);
+                } catch (ImageDownloadException $e) {
+                    $this->logger->warning('Ошибка загрузки изображения', [
+                        'title' => $title,
+                        'url' => $imageSrc,
+                    ]);
+                }
+            }
+
+            $this->articleActionService->createNewSystemArticle([
+                'title' => $title,
+                'author_id' => User::getSystemUser()->id,
+                'status' => ArticleStatus::PUBLISHED,
+                'published_at' => now(),
+                'content' => $content,
+            ], $uploadedFile);
+
+            $this->logger->info('Статья создана', [
+                'title' => $title,
+            ]);
+        } catch (Throwable $e) {
+            $this->logger->error('Ошибка парсинга статьи', [
+                'exception' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    private function safeGetText($item, string $selector): string
+    {
+        try {
+            return $item->findElement(WebDriverBy::cssSelector($selector))->getText();
+        } catch (\Exception) {
+            return '';
+        }
+    }
+
+    private function safeGetAttribute($item, string $selector, string $attr): ?string
+    {
+        try {
+            return $item->findElement(WebDriverBy::cssSelector($selector))->getAttribute($attr);
+        } catch (\Exception) {
+            return null;
+        }
+    }
+
+
+    /**
+     * @throws ConnectionException
+     * @throws ImageDownloadException
+     */
+    private function downloadAsUploadedFile(string $url): UploadedFile
     {
         $response = Http::get($url);
 
         if (!$response->successful()) {
-            return null;
+            throw new ImageDownloadException("Ошибка загрузки: {$url}");
         }
 
         $tempFile = tempnam(sys_get_temp_dir(), 'parser_');
         file_put_contents($tempFile, $response->body());
 
-        $filename = basename(parse_url($url, PHP_URL_PATH)) ?: Str::random(10) . '.jpg';
+        $filename = basename(parse_url($url, PHP_URL_PATH))
+            ?: Str::random(10) . '.jpg';
 
         return new UploadedFile(
             $tempFile,
